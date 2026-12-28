@@ -1,0 +1,715 @@
+
+--// ZEN MUSIC HUB V4
+--// Unique tracks, correctly categorized, no repeated audio IDs.
+--// Audio availability depends on Roblox permissions.
+
+local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+if not player then return end
+
+local oldGui = player.PlayerGui:FindFirstChild("ZenMusicHub")
+if oldGui then oldGui:Destroy() end
+
+local catalog = {
+    -- UPBEAT
+    {"Upbeat","Arcade Weekend","1842976958"},
+    {"Upbeat","Bodypartz","6673004638"},
+    {"Upbeat","Broadway","6897686359"},
+    {"Upbeat","Collider","1841905171"},
+    {"Upbeat","Crystal Clear","1837848642"},
+    {"Upbeat","Estadio Carnaval","1838601237"},
+    {"Upbeat","Fight Together","1843324336"},
+    {"Upbeat","Full Force","1842801942"},
+    {"Upbeat","Happy Song","1843404009"},
+    {"Upbeat","Heartbreaker","735148371"},
+    {"Upbeat","Hijacked","1842559618"},
+    {"Upbeat","Get Up Remix","1847606521"},
+    {"Upbeat","Love It","1836833641"},
+    {"Upbeat","Sunrise Workout","1837324500"},
+    {"Upbeat","Palm Beach","1837196544"},
+
+    -- CHILL
+    {"Chill","Chillin at Home","9042666762"},
+    {"Chill","Claire De Lune","1838457617"},
+    {"Chill","Dreams Lost","130142353060642"},
+    {"Chill","Lost in Time","136223991749185"},
+    {"Chill","Lost Echoes","97940625839156"},
+    {"Chill","Lo-Fi Chill A","9043887091"},
+    {"Chill","Moonlight Sonata","445023353"},
+    {"Chill","Rain On My Window","129855216485423"},
+    {"Chill","Sad End","1838635121"},
+    {"Chill","Sadder Than You","102220798887131"},
+    {"Chill","Sad Violin","135308045"},
+    {"Chill","Smooth Jazz","1845341094"},
+    {"Chill","Song of Sadness","1838260553"},
+    {"Chill","Sunset Chill","9046862941"},
+    {"Chill","Morning","140722099430139"},
+    {"Chill","Poolside","9046863253"},
+    {"Chill","City Lights","9046863579"},
+    {"Chill","Violet Clouds","9046864489"},
+    {"Chill","Pastel Corner Life","89402602954424"},
+    {"Chill","Lofi Jazz Hip Hop","100001805913571"},
+
+    -- RAP
+    {"Rap/Phonk","Black and Yellow","139235100"},
+    {"Rap/Phonk","True Love","332315612"},
+    {"Rap/Phonk","GONE GONE THANK YOU","8120866611"},
+    {"Rap/Phonk","Gangsta's Paradise","6070263388"},
+    {"Rap/Phonk","God's Plan","1665926924"},
+    {"Rap/Phonk","Gucci Gang","2547598538"},
+    {"Rap/Phonk","Paint It Black","6828176320"},
+    {"Rap/Phonk","PLAY","5410085763"},
+    {"Rap/Phonk","Raining Tacos","142376088"},
+    {"Rap/Phonk","S and M","130767818"},
+    {"Rap/Phonk","SOS","6901063458"},
+    {"Rap/Phonk","Sandstorm","166562385"},
+    {"Rap/Phonk","Say So","1840036018"},
+    {"Rap/Phonk","Stronger","136209425"},
+    {"Rap/Phonk","Trumpets","146237847"},
+    {"Rap/Phonk","Whatcha Say","168208965"},
+    {"Rap/Phonk","Get Busy Yeat","9042248317"},
+    {"Rap/Phonk","Magnolia","8421015384"},
+    {"Rap/Phonk","Miss the Rage","9124780123"},
+
+    -- AMBIENT
+    {"Ambient","Ambient Pad","79910331109787"},
+    {"Ambient","Backrooms Ambience","7910582982"},
+    {"Ambient","Birds Chirping","1237969272"},
+    {"Ambient","Broken Compass","95865662357860"},
+    {"Ambient","Cascade","134176745585856"},
+    {"Ambient","City Ambience","9112758242"},
+    {"Ambient","Dreamstate","5410083912"},
+    {"Ambient","Getting Dark","130095363165553"},
+    {"Ambient","Forgot the Name","9061674082"},
+    {"Ambient","Forest","102702931437392"},
+    {"Ambient","Homeworld","100648770945378"},
+    {"Ambient","Light Dreamer","9047107124"},
+    {"Ambient","Lounge","99335160166278"},
+    {"Ambient","Memories","72704205301837"},
+    {"Ambient","Moonlight Dreamer","104157986064435"},
+    {"Ambient","Rain on Leaves","9112854440"},
+    {"Ambient","Rainy Rhythms","113414265135012"},
+    {"Ambient","River Flow","128231392736200"},
+    {"Ambient","Serenity","87662501467071"},
+    {"Ambient","Scary Ambience","2893921424"},
+
+    -- MEMES / SFX
+    {"Memes/SFX","Ahh!","7772283448"},
+    {"Memes/SFX","Android Notification","6073491164"},
+    {"Memes/SFX","Anime WOW","2976402600"},
+    {"Memes/SFX","Baby Patrick","4363473621"},
+    {"Memes/SFX","Bass Boosted","1087356234"},
+    {"Memes/SFX","Ben Ben Ben","8819733010"},
+    {"Memes/SFX","Brainfart","17593207303"},
+    {"Memes/SFX","Bruh","6349641063"},
+    {"Memes/SFX","Skibidi Fanum Tax","16190757458"},
+    {"Memes/SFX","Can You Hear Me","4769589095"},
+    {"Memes/SFX","Cardi B Laugh","1852344818"},
+    {"Memes/SFX","Chicken Jockey","83893975894857"},
+    {"Memes/SFX","COCA COLA","5693336619"},
+    {"Memes/SFX","Crewmate or Imposter","5677820357"},
+    {"Memes/SFX","Cucaracha","1837258874"},
+    {"Memes/SFX","Damn Daniel","8129334142"},
+    {"Memes/SFX","Demon Scream","6893776529"},
+    {"Memes/SFX","Dramatic Trumpets","6427919074"},
+    {"Memes/SFX","Emotional Damage","8362816791"},
+    {"Memes/SFX","Everybody Do the Flop","130778839"},
+    {"Memes/SFX","Fart","4809574295"},
+    {"Memes/SFX","FBI Open Up","1759712659"},
+    {"Memes/SFX","Get Noob","3294823185"},
+    {"Memes/SFX","Get Out","18900008907"},
+    {"Memes/SFX","I Like Ya Cut G","5526090035"},
+
+    -- PHONK
+    {"Phonk","TOMA FUNK PHONK","129098116998483"},
+    {"Phonk","DRIFT NIGHT PHONK","85735197482652"},
+    {"Phonk","FUNK FESTA","139959590610806"},
+    {"Phonk","Rat Dance Phonk","119598380829349"},
+    {"Phonk","Lost Phonk","139266399633943"},
+    {"Phonk","SHADOW PHONK BRAZIL","77701977147898"},
+    {"Phonk","67 KID PHONK","125476440612900"},
+    {"Phonk","TIKI TIKI FUNK","128510578554487"},
+    {"Phonk","Miguel Phonk","92299938059573"},
+    {"Phonk","Electronic Drift Phonk Mix","76283967091256"},
+    {"Phonk","Bouncy Trap House","140158652733698"},
+    {"Phonk","Silly Cat Vibes","137296865428573"},
+    {"Phonk","Tung Tung Tung Sahur Phonk","128438366056581"},
+    {"Phonk","Football Edit Phonk Trap","140504265985079"},
+    {"Phonk","MONTAGEM AURA","126132092368935"},
+    {"Phonk","Plants vs Zombies Phonk","108154450229025"},
+    {"Phonk","Aggressive Drift Phonk","102520218856474"},
+    {"Phonk","+100k AURA PHONK","99979837873059"},
+    {"Phonk","MEGAPHONK","134434412138800"},
+    {"Phonk","SIGMA ENERGY PHONK","101382134303698"},
+    {"Phonk","Yara Yara Ya Phonk","71659730326072"},
+    {"Phonk","Eclipse Drift","140215257631273"},
+    {"Phonk","ROBLOX PHONK","136932193331774"},
+    {"Phonk","Funny Dance","138915681911522"},
+
+    -- FUNK
+    {"Funk","TACA TACA","101629015659662"},
+    {"Funk","FOGO FOGO","124090325894432"},
+    {"Funk","Montagem Brazilian Funk","137032467545645"},
+    {"Funk","Zelda Brazilian Funk","108609089679502"},
+    {"Funk","Dai Dai Brazilian Funk","92613699851296"},
+    {"Funk","Joga Brazilian Funk","118321311608907"},
+    {"Funk","Brazilian Funk Carioca","97845809816356"},
+    {"Funk","Dale Play Brazilian Funk","106017317551249"},
+    {"Funk","Pressão Brazilian Funk","99338737876491"},
+    {"Funk","VANILLA Brazilian Funk Beat","77813667358217"},
+    {"Funk","SEM FREIO Brazilian Phonk","109739802762543"},
+    {"Funk","ELA COMANDA","90168823356716"},
+    {"Funk","Brazilian Funk Viral Beat","84928075503751"},
+    {"Funk","Do zero ao luxo","85662993069854"},
+    {"Funk","BMW Funk","115712201149548"},
+    {"Funk","Noire Braba","122973596328486"},
+    {"Funk","BRAZILIAN FUNK","83947095624397"},
+    {"Funk","DIGITAL DRIFT","136521833950979"},
+    {"Funk","PAREDÃO NOITE","117056492563949"},
+    {"Funk","Ritmo Brabo","84168901526138"},
+    {"Funk","Vem Descer","77534288012854"},
+
+    -- EDM
+    {"Electronic/EDM","Shiawase","5409360995"},
+    {"Electronic/EDM","Jumpstyle","1839246711"},
+    {"Electronic/EDM","Stadium Rave","1846368080"},
+    {"Electronic/EDM","Cool Vibes","1840684529"},
+    {"Electronic/EDM","Classic Chase","1837560230"},
+    {"Electronic/EDM","The Four Seasons Spring","9045766074"},
+    {"Electronic/EDM","Say It's For Real","9047105410"},
+    {"Electronic/EDM","Tripping on Love","1841426381"},
+    {"Electronic/EDM","SATISFY EDM","105921642556219"},
+    {"Electronic/EDM","Dark Sky Fragments","133560186019081"},
+    {"Electronic/EDM","NO MERCY","87351721582251"},
+    {"Electronic/EDM","Fractured Ice Flow","113674553852107"},
+    {"Electronic/EDM","Abyssal Sync Pulse","89122098504143"},
+    {"Electronic/EDM","Glimmering Edge Flash","96561938722640"},
+    {"Electronic/EDM","Fractured Beat Horizon","72011693272260"},
+    {"Electronic/EDM","Future Motion Drive","108587423135520"},
+    {"Electronic/EDM","Prism Power Fragment","118212217696050"},
+    {"Electronic/EDM","Burning Heart Drive","123028096662863"},
+    {"Electronic/EDM","Sun Chaser Drive","139412169875655"},
+    {"Electronic/EDM","Horizon Pulse Echoes","78359661612117"},
+    {"Electronic/EDM","Flow State Echoes","98591937453401"},
+    {"Electronic/EDM","Nocturnal Drive Echoes","138641371361432"},
+    {"Electronic/EDM","Solar Wave Bloom","126471022936840"},
+    {"Electronic/EDM","Sun Chasing Drive","83090851117366"},
+    {"Electronic/EDM","Crab Rave","5410086218"},
+
+    -- ROCK
+    {"Rock","Angry Guitar Riff","1836019934"},
+    {"Rock","Emotional Thunder","140150120541456"},
+    {"Rock","Distortion Lines of Regret","136259115008473"},
+    {"Rock","Dark Omen","1843530144"},
+    {"Rock","Crunch Time Blues Guitar","139483185512152"},
+    {"Rock","Radioactive","1842948977"},
+    {"Rock","There Will Be Blood","1843513001"},
+    {"Rock","Island Beach","1839638511"},
+    {"Rock","Last Stand Epic Rock Battle","122427267270008"},
+    {"Rock","Devil Drive","9047437911"},
+    {"Rock","Electric Rock Night Ride","140676731440013"},
+    {"Rock","Demolition And Destruction","9042493127"},
+    {"Rock","Oh No Rock Electronic Mix","98908939816578"},
+    {"Rock","She's So Dumb","1836654054"},
+    {"Rock","Reckoning","1843513452"},
+    {"Rock","Mutronic Plague","1837057495"},
+    {"Rock","Interstellar Overdrive","123695771051004"},
+    {"Rock","Rock Electronic Birthday","130005087604449"},
+    {"Rock","Two Scoop Boogie","140732774733194"},
+    {"Rock","No More","1846458016"},
+
+    -- ANIME / OST
+    {"Anime/OST","Leaf Village","119474756800883"},
+    {"Anime/OST","Boss Battle","139732156978834"},
+    {"Anime/OST","Sakura Dreams","131148121793215"},
+    {"Anime/OST","Battle in the Crystal City","133141854343837"},
+    {"Anime/OST","Chaos Is The Beginning","139859604446651"},
+    {"Anime/OST","Champion's Legacy","99938964331776"},
+    {"Anime/OST","Morning Mood","1846088038"},
+    {"Anime/OST","Courageous Heart","1836763934"},
+    {"Anime/OST","Entry Of The Gladiators","1840443935"},
+    {"Anime/OST","Gymnopedie No. 1","9045766377"},
+    {"Anime/OST","In the Hall of the Mountain King","1839900676"},
+    {"Anime/OST","Paradise Falls","1837879082"},
+
+    -- POP
+    {"Pop","Relaxed Scene","1848354536"},
+    {"Pop","Diamonds","1846575559"},
+    {"Pop","Town Talk","1845756489"},
+    {"Pop","When U Coming Back","1837871067"},
+    {"Pop","Kawaii Future Pop","140175169828824"},
+    {"Pop","Electronic Pop Track","87607872312751"},
+    {"Pop","Anime Song","105787210915440"},
+    {"Pop","Boombox Jazz","1842612641"},
+}
+
+-- Remove duplicate IDs defensively.
+local seen = {}
+local tracks = {}
+for _, item in ipairs(catalog) do
+    if not seen[item[3]] then
+        seen[item[3]] = true
+        table.insert(tracks, {
+            category=item[1],
+            name=item[2],
+            id=item[3]
+        })
+    end
+end
+
+local categories = {
+    "All Tracks","Upbeat","Chill","Rap/Phonk","Ambient",
+    "Memes/SFX","Phonk","Funk","Electronic/EDM",
+    "Rock","Anime/OST","Pop"
+}
+
+local C = {
+    bg=Color3.fromRGB(12,15,24),
+    panel=Color3.fromRGB(21,27,41),
+    row=Color3.fromRGB(30,39,57),
+    accent=Color3.fromRGB(91,124,255),
+    green=Color3.fromRGB(48,185,135),
+    red=Color3.fromRGB(208,77,95),
+    text=Color3.fromRGB(240,244,255),
+    muted=Color3.fromRGB(153,166,190)
+}
+
+local function make(class, props, parent)
+    local obj=Instance.new(class)
+    for k,v in pairs(props or {}) do
+        obj[k]=v
+    end
+    obj.Parent=parent
+    return obj
+end
+
+local function corner(obj, radius)
+    make("UICorner",{CornerRadius=UDim.new(0,radius or 9)},obj)
+end
+
+local function button(parent, text, size, pos, color)
+    local b=make("TextButton",{
+        Text=text,Size=size,Position=pos,
+        BackgroundColor3=color or C.row,
+        TextColor3=C.text,Font=Enum.Font.GothamBold,
+        TextSize=10,BorderSizePixel=0
+    },parent)
+    corner(b,8)
+    return b
+end
+
+local gui=make("ScreenGui",{
+    Name="ZenMusicHub",ResetOnSpawn=false,
+    ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+},player.PlayerGui)
+
+local main=make("Frame",{
+    Size=UDim2.fromOffset(850,610),
+    Position=UDim2.new(.5,-425,.5,-305),
+    BackgroundColor3=C.bg,BorderSizePixel=0
+},gui)
+corner(main,16)
+
+local top=make("Frame",{
+    Size=UDim2.new(1,0,0,58),
+    BackgroundColor3=C.panel,BorderSizePixel=0
+},main)
+
+make("TextLabel",{
+    BackgroundTransparency=1,
+    Position=UDim2.fromOffset(20,8),
+    Size=UDim2.fromOffset(300,25),
+    Text="ZEN  /  MUSIC HUB V4",
+    Font=Enum.Font.GothamBlack,TextSize=18,
+    TextColor3=C.text,TextXAlignment=Enum.TextXAlignment.Left
+},top)
+
+make("TextLabel",{
+    BackgroundTransparency=1,
+    Position=UDim2.fromOffset(21,33),
+    Size=UDim2.fromOffset(350,15),
+    Text="UNIQUE TRACKS  •  AUDIO PLAYER  •  ID TOOLKIT",
+    Font=Enum.Font.Gotham,TextSize=9,
+    TextColor3=C.muted,TextXAlignment=Enum.TextXAlignment.Left
+},top)
+
+local minimize=button(top,"—",UDim2.fromOffset(34,30),UDim2.new(1,-82,0,14))
+local close=button(top,"×",UDim2.fromOffset(34,30),UDim2.new(1,-42,0,14),C.red)
+
+local mini=button(gui,"ZEN MUSIC  ▴",UDim2.fromOffset(150,38),UDim2.new(0,18,1,-58),C.panel)
+mini.Visible=false
+
+local sidebar=make("Frame",{
+    Position=UDim2.fromOffset(14,72),
+    Size=UDim2.fromOffset(170,520),
+    BackgroundColor3=C.panel,BorderSizePixel=0
+},main)
+corner(sidebar,12)
+
+make("TextLabel",{
+    BackgroundTransparency=1,
+    Position=UDim2.fromOffset(12,8),
+    Size=UDim2.new(1,-24,0,22),
+    Text="MUSIC CATEGORIES",
+    Font=Enum.Font.GothamBold,TextSize=9,
+    TextColor3=C.muted,TextXAlignment=Enum.TextXAlignment.Left
+},sidebar)
+
+local tabScroll=make("ScrollingFrame",{
+    Position=UDim2.fromOffset(7,34),
+    Size=UDim2.new(1,-14,1,-42),
+    BackgroundTransparency=1,BorderSizePixel=0,
+    ScrollBarThickness=3,CanvasSize=UDim2.new()
+},sidebar)
+
+local tabLayout=make("UIListLayout",{
+    Padding=UDim.new(0,5),
+    SortOrder=Enum.SortOrder.LayoutOrder
+},tabScroll)
+
+local content=make("Frame",{
+    Position=UDim2.fromOffset(196,72),
+    Size=UDim2.new(1,-210,1,-218),
+    BackgroundTransparency=1
+},main)
+
+local search=make("TextBox",{
+    Size=UDim2.new(1,-110,0,38),
+    PlaceholderText="Search by song name or ID...",
+    Text="",ClearTextOnFocus=false,
+    BackgroundColor3=C.panel,TextColor3=C.text,
+    PlaceholderColor3=C.muted,Font=Enum.Font.Gotham,
+    TextSize=11,BorderSizePixel=0
+},content)
+corner(search,9)
+
+local count=make("TextLabel",{
+    Position=UDim2.new(1,-100,0,0),
+    Size=UDim2.fromOffset(100,38),
+    BackgroundColor3=C.panel,TextColor3=C.muted,
+    Text="0 TRACKS",Font=Enum.Font.GothamBold,
+    TextSize=9,BorderSizePixel=0
+},content)
+corner(count,9)
+
+local list=make("ScrollingFrame",{
+    Position=UDim2.fromOffset(0,48),
+    Size=UDim2.new(1,0,1,-48),
+    BackgroundColor3=C.panel,BorderSizePixel=0,
+    ScrollBarThickness=5,ScrollBarImageColor3=C.accent,
+    CanvasSize=UDim2.new()
+},content)
+corner(list,10)
+
+make("UIPadding",{
+    PaddingTop=UDim.new(0,8),
+    PaddingLeft=UDim.new(0,8),
+    PaddingRight=UDim.new(0,8)
+},list)
+
+local listLayout=make("UIListLayout",{
+    Padding=UDim.new(0,6),
+    SortOrder=Enum.SortOrder.LayoutOrder
+},list)
+
+local playerPanel=make("Frame",{
+    Position=UDim2.new(0,196,1,-132),
+    Size=UDim2.new(1,-210,0,118),
+    BackgroundColor3=C.panel,BorderSizePixel=0
+},main)
+corner(playerPanel,12)
+
+make("TextLabel",{
+    Position=UDim2.fromOffset(14,8),
+    Size=UDim2.new(1,-28,0,18),
+    BackgroundTransparency=1,
+    Text="NOW PLAYING / CUSTOM AUDIO ID",
+    Font=Enum.Font.GothamBold,TextSize=9,
+    TextColor3=C.muted,TextXAlignment=Enum.TextXAlignment.Left
+},playerPanel)
+
+local idBox=make("TextBox",{
+    Position=UDim2.fromOffset(14,32),
+    Size=UDim2.new(1,-300,0,34),
+    PlaceholderText="Paste Roblox audio ID...",
+    Text="",ClearTextOnFocus=false,
+    BackgroundColor3=C.row,TextColor3=C.text,
+    Font=Enum.Font.Gotham,TextSize=11,
+    BorderSizePixel=0
+},playerPanel)
+corner(idBox,8)
+
+local copy=button(playerPanel,"COPY",UDim2.fromOffset(62,34),UDim2.new(1,-278,0,32),C.accent)
+local play=button(playerPanel,"PLAY",UDim2.fromOffset(62,34),UDim2.new(1,-210,0,32),C.green)
+local test=button(playerPanel,"TEST",UDim2.fromOffset(54,34),UDim2.new(1,-142,0,32))
+local stop=button(playerPanel,"STOP",UDim2.fromOffset(62,34),UDim2.new(1,-78,0,32),C.red)
+
+local status=make("TextLabel",{
+    Position=UDim2.fromOffset(14,76),
+    Size=UDim2.new(1,-28,0,25),
+    BackgroundTransparency=1,
+    Text="Select a track or enter an audio ID.",
+    Font=Enum.Font.Gotham,TextSize=9,
+    TextColor3=C.muted,TextXAlignment=Enum.TextXAlignment.Left,
+    TextTruncate=Enum.TextTruncate.AtEnd
+},playerPanel)
+
+local controls=make("Frame",{
+    Position=UDim2.new(0,196,1,-42),
+    Size=UDim2.new(1,-210,0,30),
+    BackgroundTransparency=1
+},main)
+
+local volume=50
+local volumeLabel=make("TextLabel",{
+    Size=UDim2.fromOffset(105,28),
+    BackgroundTransparency=1,
+    Text="VOLUME  50%",
+    Font=Enum.Font.GothamBold,
+    TextSize=9,TextColor3=C.muted,
+    TextXAlignment=Enum.TextXAlignment.Left
+},controls)
+
+local volDown=button(controls,"−",UDim2.fromOffset(28,27),UDim2.fromOffset(110,0))
+local volUp=button(controls,"+",UDim2.fromOffset(28,27),UDim2.fromOffset(144,0))
+local loop=button(controls,"LOOP OFF",UDim2.fromOffset(88,27),UDim2.fromOffset(182,0))
+
+local sound=SoundService:FindFirstChild("ZenMusicHubSound")
+if sound then sound:Destroy() end
+
+sound=make("Sound",{
+    Name="ZenMusicHubSound",
+    Volume=volume/100,
+    Looped=false
+},SoundService)
+
+local activeTab="All Tracks"
+local tabButtons={}
+
+local function say(message)
+    status.Text=message
+end
+
+local function getId()
+    local id=idBox.Text:match("%d+")
+    if id and #id>=5 then return id end
+end
+
+local function copyId(id)
+    if typeof(setclipboard)=="function" then
+        local ok=pcall(setclipboard,id)
+        say(ok and "Copied ID: "..id or "ID: "..id)
+    else
+        say("ID ready in the input field: "..id)
+    end
+end
+
+local function selectTrack(item)
+    idBox.Text=item.id
+    say("Selected: "..item.name.." | "..item.id)
+end
+
+local function playback(checkOnly)
+    local id=getId()
+    if not id then
+        say("Enter a valid numeric audio ID first.")
+        return
+    end
+
+    sound:Stop()
+    sound.SoundId="rbxassetid://"..id
+    sound.TimePosition=0
+
+    if checkOnly then
+        say("Testing audio load: "..id)
+        task.spawn(function()
+            pcall(function() sound:Play() end)
+            local start=os.clock()
+            while not sound.IsLoaded and os.clock()-start<8 do
+                task.wait(.2)
+            end
+            sound:Stop()
+            if sound.IsLoaded then
+                say("Audio loaded: "..id)
+            else
+                say("Could not confirm audio. It may be private or unavailable.")
+            end
+        end)
+    else
+        local ok,err=pcall(function() sound:Play() end)
+        say(ok and "Play requested: "..id or "Playback error: "..tostring(err))
+    end
+end
+
+local function refresh()
+    for _,v in ipairs(list:GetChildren()) do
+        if v:IsA("Frame") then v:Destroy() end
+    end
+
+    local query=string.lower(search.Text)
+    local shown=0
+
+    for _,item in ipairs(tracks) do
+        local matchesTab=activeTab=="All Tracks" or item.category==activeTab
+        local matchesSearch=query=="" or
+            string.find(string.lower(item.name),query,1,true) or
+            string.find(item.id,query,1,true)
+
+        if matchesTab and matchesSearch then
+            shown+=1
+
+            local row=make("Frame",{
+                Size=UDim2.new(1,-4,0,48),
+                BackgroundColor3=C.row,
+                BorderSizePixel=0,
+                LayoutOrder=shown
+            },list)
+            corner(row,8)
+
+            make("TextLabel",{
+                Position=UDim2.fromOffset(12,4),
+                Size=UDim2.new(1,-190,0,22),
+                BackgroundTransparency=1,
+                Text=item.name,
+                Font=Enum.Font.GothamSemibold,
+                TextSize=10,TextColor3=C.text,
+                TextXAlignment=Enum.TextXAlignment.Left,
+                TextTruncate=Enum.TextTruncate.AtEnd
+            },row)
+
+            make("TextLabel",{
+                Position=UDim2.fromOffset(12,25),
+                Size=UDim2.new(1,-190,0,15),
+                BackgroundTransparency=1,
+                Text=item.category.."  •  "..item.id,
+                Font=Enum.Font.Gotham,
+                TextSize=8,TextColor3=C.muted,
+                TextXAlignment=Enum.TextXAlignment.Left
+            },row)
+
+            local select=button(row,"SELECT",UDim2.fromOffset(68,28),UDim2.new(1,-144,.5,-14),C.accent)
+            local copyTrack=button(row,"COPY ID",UDim2.fromOffset(68,28),UDim2.new(1,-72,.5,-14))
+
+            select.MouseButton1Click:Connect(function()
+                selectTrack(item)
+            end)
+
+            copyTrack.MouseButton1Click:Connect(function()
+                selectTrack(item)
+                copyId(item.id)
+            end)
+        end
+    end
+
+    count.Text=shown.." TRACKS"
+    list.CanvasSize=UDim2.fromOffset(0,shown*54+12)
+    if shown==0 then say("No tracks found.") end
+end
+
+for _,name in ipairs(categories) do
+    local b=button(tabScroll,name,UDim2.new(1,-2,0,34),UDim2.new(),C.row)
+    b.TextXAlignment=Enum.TextXAlignment.Left
+    b.Text="   "..name
+    tabButtons[name]=b
+
+    b.MouseButton1Click:Connect(function()
+        activeTab=name
+        for tab,btn in pairs(tabButtons) do
+            btn.BackgroundColor3=tab==name and C.accent or C.row
+        end
+        refresh()
+    end)
+end
+
+tabLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    tabScroll.CanvasSize=UDim2.fromOffset(0,tabLayout.AbsoluteContentSize.Y+8)
+end)
+
+tabButtons["All Tracks"].BackgroundColor3=C.accent
+
+search:GetPropertyChangedSignal("Text"):Connect(refresh)
+
+copy.MouseButton1Click:Connect(function()
+    local id=getId()
+    if id then copyId(id) else say("Enter an audio ID first.") end
+end)
+
+play.MouseButton1Click:Connect(function()
+    playback(false)
+end)
+
+test.MouseButton1Click:Connect(function()
+    playback(true)
+end)
+
+stop.MouseButton1Click:Connect(function()
+    sound:Stop()
+    say("Playback stopped.")
+end)
+
+volDown.MouseButton1Click:Connect(function()
+    volume=math.max(0,volume-10)
+    sound.Volume=volume/100
+    volumeLabel.Text="VOLUME  "..volume.."%"
+end)
+
+volUp.MouseButton1Click:Connect(function()
+    volume=math.min(100,volume+10)
+    sound.Volume=volume/100
+    volumeLabel.Text="VOLUME  "..volume.."%"
+end)
+
+loop.MouseButton1Click:Connect(function()
+    sound.Looped=not sound.Looped
+    loop.Text=sound.Looped and "LOOP ON" or "LOOP OFF"
+    loop.BackgroundColor3=sound.Looped and C.green or C.row
+end)
+
+minimize.MouseButton1Click:Connect(function()
+    main.Visible=false
+    mini.Visible=true
+end)
+
+mini.MouseButton1Click:Connect(function()
+    main.Visible=true
+    mini.Visible=false
+end)
+
+close.MouseButton1Click:Connect(function()
+    sound:Stop()
+    gui:Destroy()
+end)
+
+-- Drag window
+local dragging=false
+local dragStart,startPosition
+
+top.InputBegan:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.MouseButton1 then
+        dragging=true
+        dragStart=input.Position
+        startPosition=main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState==Enum.UserInputState.End then
+                dragging=false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType==Enum.UserInputType.MouseMovement then
+        local delta=input.Position-dragStart
+        main.Position=UDim2.new(
+            startPosition.X.Scale,startPosition.X.Offset+delta.X,
+            startPosition.Y.Scale,startPosition.Y.Offset+delta.Y
+        )
+    end
+end)
+
+refresh()
+
+print("[ZEN MUSIC HUB V4] Loaded "..#tracks.." unique catalog entries.")
